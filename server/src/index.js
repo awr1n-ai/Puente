@@ -4,6 +4,7 @@ const cors = require('cors');
 const walletRouter = require('./routes/wallet');
 const escrowRouter = require('./routes/escrow');
 const bridgeRouter = require('./routes/bridge');
+const gaianRouter = require('./routes/gaian');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -18,6 +19,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/wallet', walletRouter);
 app.use('/api/escrow', escrowRouter);
 app.use('/api/bridge', bridgeRouter);
+app.use('/api/gaian', gaianRouter);
 
 app.listen(PORT, () => {
   console.log('server running on http://localhost:' + PORT);
