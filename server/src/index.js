@@ -1,7 +1,8 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const walletRouter = require('./routes/wallet');
+const escrowRouter = require('./routes/escrow');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -14,7 +15,8 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/wallet', walletRouter);
+app.use('/api/escrow', escrowRouter);
 
 app.listen(PORT, () => {
-  console.log('Server running on http://localhost:' + PORT);
+  console.log('server running on http://localhost:' + PORT);
 });
