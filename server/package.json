@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
     "@supabase/supabase-js": "^2.120.0",
     "axios": "^1.22.0",
     "cors": "^2.8.6",
