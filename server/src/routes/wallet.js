@@ -20,21 +20,38 @@ router.get('/relayer-info', async (req, res) => {
       network: 'TESTNET',
       rpcUrl: SOROBAN_RPC_URL,
       relayerEnabled: Boolean(relayerPublicKey),
+      relayEndpointEnabled: process.env.ENABLE_PUBLIC_RELAY === 'true',
       relayerPublicKey,
     });
   } catch (err) {
-    return res.status(500).json({ error: err.message || 'Failed to load relayer info' });
+    return res
+      .status(500)
+      .json({ error: err.message || 'Failed to load relayer info' });
   }
 });
 
 router.post('/relay', async (req, res) => {
+  if (process.env.ENABLE_PUBLIC_RELAY !== 'true') {
+    return res.status(503).json({
+      error:
+        'Public transaction relaying is disabled until authentication, rate limiting, and transaction restrictions are configured.',
+    });
+  }
+
+  const adminKey = (process.env.INTERNAL_API_KEY || '').trim();
+  const providedKey = (req.headers['x-api-key'] || '').trim();
+  if (!adminKey || providedKey !== adminKey) {
+    return res.status(401).json({ error: 'Unauthorized relay request' });
+  }
+
   try {
     const { signedXdr } = req.body || {};
     if (!signedXdr) {
       return res.status(400).json({ error: 'signedXdr is required' });
     }
 
-    const { rpc, TransactionBuilder, Networks, Keypair } = await loadStellarSdk();
+    const { rpc, TransactionBuilder, Networks, Keypair } =
+      await loadStellarSdk();
     const tx = TransactionBuilder.fromXDR(signedXdr, Networks.TESTNET);
 
     let txToSend = tx;
@@ -60,7 +77,9 @@ router.post('/relay', async (req, res) => {
       sponsored: Boolean(secret),
     });
   } catch (err) {
-    return res.status(500).json({ error: err.message || 'Failed to relay transaction' });
+    return res
+      .status(500)
+      .json({ error: err.message || 'Failed to relay transaction' });
   }
 });
 
