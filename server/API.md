@@ -1,0 +1,23 @@
+﻿# Puente Backend API Reference
+
+**Live Base URL:** `https://puente-production-795b5cac.up.railway.app`
+
+## Health & Config
+- `GET /api/health` — Service status
+- `GET /api/wallet/relayer-info` — Stellar/Soroban testnet relayer configuration
+- `GET /api/escrow/health` — Trustless Work escrow service health
+- `GET /api/escrow/config` — Escrow integration status
+
+## Bridge (Supabase `bridges`)
+- `POST /api/bridge/create`
+  - Body: `{ "sender_address": "G...", "recipient_address": "G...", "amount": 25 }`
+- `GET /api/bridge/:id` — Fetch bridge record by UUID
+
+## Gaian QR Payments (Sandbox / Fallback)
+- `POST /api/gaian/quote`
+  - Body: `{ "amount": 100, "currency": "INR", "asset_code": "USDC" }`
+- `POST /api/gaian/order`
+  - Body: `{ "quote_id": "q_...", "amount": 100, "currency": "INR", "asset_code": "USDC", "recipient_address": "G..." }`
+
+## Escrow (Trustless Work + Supabase `escrows`)
+- `POST /api/escrow/create` — Create and persist testnet escrow
