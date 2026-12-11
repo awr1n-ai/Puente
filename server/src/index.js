@@ -20,6 +20,8 @@ app.use('/api/wallet', walletRouter);
 app.use('/api/escrow', escrowRouter);
 app.use('/api/bridge', bridgeRouter);
 app.use('/api/gaian', gaianRouter);
+const transactionsRouter = require('./routes/transactions');
+app.use('/api/transactions', transactionsRouter);
 
 app.listen(PORT, () => {
   console.log('server running on http://localhost:' + PORT);
