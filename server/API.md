@@ -28,3 +28,5 @@
 ## Transactions (GET /api/transactions, POST /api/transactions)
 - GET supports optional query param limit (default 50, max 200).
 - POST inserts into public.transactions (unique 	x_hash; required fields include direction, plus optional ridge_id, escrow_id, 	x_hash, ail, mount, sset_code, status, aw_payload).
+
+- POST /api/escrow/create automatically inserts a public.transactions row (ail: 'stellar_soroban', direction: 'outbound') when an escrow row is persisted, returning 	ransaction and 	xError.
