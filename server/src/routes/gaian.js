@@ -1,4 +1,5 @@
 const express = require('express');
+const supabase = require('../config/supabase');
 const crypto = require('crypto');
 
 const router = express.Router();

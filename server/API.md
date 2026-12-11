@@ -30,3 +30,6 @@
 - POST inserts into public.transactions (unique 	x_hash; required fields include direction, plus optional ridge_id, escrow_id, 	x_hash, ail, mount, sset_code, status, aw_payload).
 
 - POST /api/escrow/create automatically inserts a public.transactions row (ail: 'stellar_soroban', direction: 'outbound') when an escrow row is persisted, returning 	ransaction and 	xError.
+
+- POST /api/bridge automatically inserts a public.transactions row (ail: 'bridge', direction: 'outbound') when a bridge row is persisted, returning 	ransaction and 	xError.
+- POST /api/gaian/order automatically inserts a public.transactions row (ail: 'gaian', direction: 'inbound', status: 'pending') for sandbox orders, returning 	ransaction and 	xError.

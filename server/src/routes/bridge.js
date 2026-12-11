@@ -63,7 +63,30 @@ router.post('/create', async (req, res) => {
       linkedEscrow = updatedEscrow || null;
     }
 
-    return res.status(201).json({ ok: true, bridge: bridgeRow, linkedEscrow });
+    let txRecord = null;
+    let txError = null;
+    if (bridgeRow?.id) {
+      const amount = Number(req.body?.amount ?? bridgeRow.amount ?? 0);
+      const assetCode = req.body?.asset_code || bridgeRow.asset_code || 'USDC';
+      const { data: txInserted, error: txErr } = await supabase
+        .from('transactions')
+        .insert({
+          bridge_id: bridgeRow.id,
+          escrow_id: linkedEscrow?.id || null,
+          tx_hash: bridgeRow.tx_hash || null,
+          rail: 'bridge',
+          direction: 'outbound',
+          amount,
+          asset_code: assetCode,
+          status: bridgeRow.status || 'pending',
+          raw_payload: bridgeRow
+        })
+        .select()
+        .single();
+      txRecord = txInserted || null;
+      txError = txErr || null;
+    }
+    return res.status(201).json({ ok: true, bridge: bridgeRow, linkedEscrow, transaction: txRecord, txError });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
   }
