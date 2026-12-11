@@ -1,3 +1,4 @@
+﻿const requireApiAuth = require('../middleware/requireApiAuth');
 const express = require('express');
 const router = express.Router();
 async function getStellarSdk() {
@@ -23,7 +24,33 @@ router.get('/config', (req, res) => {
   });
 });
 
-router.post('/create', async (req, res) => {
+function validateEscrowPayload(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return 'Request body must be a JSON object';
+  }
+  if (!payload.roles || typeof payload.roles !== 'object' || Array.isArray(payload.roles)) {
+    return 'roles object is required';
+  }
+  if (!Array.isArray(payload.milestones) || payload.milestones.length === 0) {
+    return 'milestones must be a non-empty array';
+  }
+  for (let i = 0; i < payload.milestones.length; i += 1) {
+    const m = payload.milestones[i];
+    if (!m || typeof m !== 'object') {
+      return `milestones[${i}] must be an object`;
+    }
+    const amt = Number(m.amount);
+    if (!Number.isFinite(amt) || amt <= 0 || amt > 1000000) {
+      return `milestones[${i}].amount must be a positive number up to 1,000,000`;
+    }
+    if (typeof m.description !== 'string' || !m.description.trim()) {
+      return `milestones[${i}].description is required`;
+    }
+  }
+  return null;
+}
+
+router.post('/create', requireApiAuth, async (req, res) => {
   try {
     const apiKey = (process.env.TRUSTLESS_WORK_API_KEY || '').trim();
     if (!apiKey) {
@@ -31,6 +58,10 @@ router.post('/create', async (req, res) => {
     }
 
     const payload = req.body || {};
+    const validationError = validateEscrowPayload(payload);
+    if (validationError) {
+      return res.status(400).json({ ok: false, error: validationError });
+    }
     const response = await fetch(`${TRUSTLESS_BASE_URL}/deployer/multi-release`, {
       method: 'POST',
       headers: {
@@ -163,3 +194,4 @@ router.post('/create', async (req, res) => {
 });
 
 module.exports = router;
+
