@@ -1,10 +1,10 @@
 ﻿const express = require('express');
-const { rpc, TransactionBuilder, Networks, Keypair } = require('@stellar/stellar-sdk');
-
+async function loadStellarSdk() {
+  return await import('@stellar/stellar-sdk');
+}
 const router = express.Router();
 
 const SOROBAN_RPC_URL = process.env.SOROBAN_RPC_URL || 'https://soroban-testnet.stellar.org';
-const server = new rpc.Server(SOROBAN_RPC_URL);
 
 // POST /api/wallet/relay - Sponsor/submit a signed Soroban XDR (Passkey smart wallet or Freighter)
 router.post('/relay', async (req, res) => {
@@ -13,8 +13,7 @@ router.post('/relay', async (req, res) => {
     if (!signedXdr) {
       return res.status(400).json({ error: 'signedXdr is required' });
     }
-
-    const tx = TransactionBuilder.fromXDR(signedXdr, Networks.TESTNET);
+const { rpc, TransactionBuilder, Networks, Keypair } = await loadStellarSdk();    const tx = TransactionBuilder.fromXDR(signedXdr, Networks.TESTNET);
 
     // If a relayer secret key is configured, fee-bump sponsor the transaction
     let txToSend = tx;
