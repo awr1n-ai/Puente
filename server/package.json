@@ -1,0 +1,11 @@
+{
+  "name": "@puente/server",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "express": "4.22.3"
+  },
+  "devDependencies": {
+    "@types/express": "4.17.21"
+  }
+}

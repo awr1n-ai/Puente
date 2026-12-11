@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = ["contracts/purpose-vault"]
+
+# Standard Soroban wasm release profile. Lives at the workspace root because
+# Cargo ignores [profile.*] declared in member crates.
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
