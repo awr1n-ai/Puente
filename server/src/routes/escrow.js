@@ -55,6 +55,7 @@ router.post('/create', async (req, res) => {
     const unsignedXdr = data.unsignedTransaction || data.data?.unsignedTransaction;
 
     if (unsignedXdr && secret) {
+      const { Keypair, Transaction } = await getStellarSdk();
       const kp = Keypair.fromSecret(secret);
       const tx = new Transaction(unsignedXdr, STELLAR_PASSPHRASE);
       tx.sign(kp);
