@@ -33,3 +33,8 @@
 
 - POST /api/bridge automatically inserts a public.transactions row (ail: 'bridge', direction: 'outbound') when a bridge row is persisted, returning 	ransaction and 	xError.
 - POST /api/gaian/order automatically inserts a public.transactions row (ail: 'gaian', direction: 'inbound', status: 'pending') for sandbox orders, returning 	ransaction and 	xError.
+
+## Security & Authentication (PR #1 Audit)
+- `POST /api/escrow/create` and `POST /api/bridge/create` require `x-api-key: <PUENTE_API_KEY>` (or `Authorization: Bearer <PUENTE_API_KEY>`).
+- `POST /api/wallet/relay` is disabled by default (`503 Service Unavailable`) unless `ENABLE_PUBLIC_RELAY=true` and `x-api-key` matches `INTERNAL_API_KEY`. `GET /api/wallet/relayer-info` remains public.
+- `POST /api/bridge/create` persists a Supabase off-chain bridge intent record (`mode: "supabase_record_only"`) rather than invoking the on-chain PurposeVault contract directly.
