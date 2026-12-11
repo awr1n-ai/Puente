@@ -122,6 +122,30 @@ router.post('/create', async (req, res) => {
       dbError = insertErr || null;
     }
 
+    let txRecord = null;
+    let txError = null;
+    if (dbRecord) {
+      const txHash = sendResult?.hash || sendResult?.txHash || null;
+      const amount = Number(req.body?.milestones?.[0]?.amount ?? req.body?.amount ?? 0);
+      const assetCode = req.body?.trustline?.symbol || req.body?.asset_code || 'USDC';
+      const { data: txInserted, error: txErr } = await supabase
+        .from('transactions')
+        .insert({
+          escrow_id: dbRecord.id,
+          tx_hash: txHash,
+          rail: 'stellar_soroban',
+          direction: 'outbound',
+          amount,
+          asset_code: assetCode,
+          status: txHash ? 'confirmed' : 'pending',
+          raw_payload: sendResult || data || null
+        })
+        .select()
+        .single();
+      txRecord = txInserted || null;
+      txError = txErr || null;
+    }
+
     return res.status(response.status).json({
       ok: true,
       trustlessStatus: response.status,
@@ -129,7 +153,9 @@ router.post('/create', async (req, res) => {
       signedTransaction,
       sendResult,
       escrow: dbRecord,
-      dbError,
+        dbError,
+        transaction: txRecord,
+        txError,
     });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
