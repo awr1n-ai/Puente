@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const { Keypair, Transaction } = require('@stellar/stellar-sdk');
-const { supabase } = require('../config/supabase');
+async function getStellarSdk() {
+  return await import('@stellar/stellar-sdk');
+}
 
+const { supabase } = require('../config/supabase');
 const TRUSTLESS_BASE_URL =
   process.env.TRUSTLESS_WORK_BASE_URL || 'https://dev.api.trustlesswork.com';
 const STELLAR_PASSPHRASE =
