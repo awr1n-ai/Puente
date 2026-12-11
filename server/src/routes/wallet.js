@@ -37,7 +37,6 @@ router.post('/relay', async (req, res) => {
     const { rpc, TransactionBuilder, Networks, Keypair } = await loadStellarSdk();
     const tx = TransactionBuilder.fromXDR(signedXdr, Networks.TESTNET);
 
-    // If a relayer secret key is configured, fee-bump sponsor the transaction
     let txToSend = tx;
     const secret = (process.env.RELAYER_SECRET_KEY || '').trim();
     if (secret) {
@@ -53,8 +52,17 @@ router.post('/relay', async (req, res) => {
     }
 
     const server = new rpc.Server(SOROBAN_RPC_URL);
+    const server = new rpc.Server(SOROBAN_RPC_URL);
     const sendResponse = await server.sendTransaction(txToSend);
 
     return res.json({
       status: sendResponse.status,
       hash: sendResponse.hash,
+      sponsored: Boolean(secret),
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Failed to relay transaction' });
+  }
+});
+
+module.exports = router;
