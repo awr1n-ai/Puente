@@ -21,3 +21,6 @@
 
 ## Escrow (Trustless Work + Supabase `escrows`)
 - `POST /api/escrow/create` — Create and persist testnet escrow
+
+## Escrow Create (POST /api/escrow/create)
+- Payload requires signer, engagementId, title, description, roles (approver, serviceProvider, platformAddress, releaseSigner, disputeResolver), platformFee, milestones (with receiver), and trustline (address, symbol).
