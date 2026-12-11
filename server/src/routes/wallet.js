@@ -51,9 +51,8 @@ router.post('/relay', async (req, res) => {
       txToSend = feeBumpTx;
     }
 
-    const server = new rpc.Server(SOROBAN_RPC_URL);
-    const server = new rpc.Server(SOROBAN_RPC_URL);
-    const sendResponse = await server.sendTransaction(txToSend);
+    const sorobanServer = new rpc.Server(SOROBAN_RPC_URL);
+    const sendResponse = await sorobanServer.sendTransaction(txToSend);
 
     return res.json({
       status: sendResponse.status,
