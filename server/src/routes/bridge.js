@@ -1,8 +1,9 @@
 const express = require('express');
 const { supabase } = require('../config/supabase');
 const router = express.Router();
+const requireApiAuth = require('../middleware/requireApiAuth');
 
-router.post('/create', async (req, res) => {
+router.post('/create', requireApiAuth, async (req, res) => {
   try {
     const {
       source_chain = 'stellar-testnet',
