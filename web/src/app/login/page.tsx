@@ -16,21 +16,29 @@ export default function LoginPage() {
   }, [connected, router]);
 
   return (
-    <div className="min-h-screen bg-navy-900 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-hero-glow pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background orbs */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="orb orb-blue w-[600px] h-[400px] -top-20 -left-20 opacity-50" />
+        <div className="orb orb-purple w-[500px] h-[350px] -bottom-20 -right-20 opacity-40" />
+        <div className="orb orb-cyan w-[300px] h-[200px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20" />
+      </div>
 
       <div className="relative w-full max-w-md">
         {/* Logo */}
         <div className="flex justify-center mb-10">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-blue-glow">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-blue-400 to-blue-700 flex items-center justify-center shadow-blue-glow group-hover:scale-105 transition-transform">
               <span className="text-white font-bold text-lg">P</span>
             </div>
             <span className="text-white font-bold text-2xl tracking-tight">Puente</span>
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.1] bg-surface-1 shadow-[0_24px_80px_rgba(0,0,0,0.5)] overflow-hidden">
+        <div className="rounded-2xl glass-strong overflow-hidden relative">
+          {/* Top highlight */}
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+
           <div className="px-8 pt-8 pb-6 border-b border-white/[0.07]">
             <h1 className="text-xl font-bold text-white mb-1">Connect your wallet</h1>
             <p className="text-sm text-slate-400">
@@ -44,9 +52,9 @@ export default function LoginPage() {
             <button
               onClick={connect}
               disabled={connecting}
-              className="w-full flex items-center gap-4 p-4 rounded-xl border border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/[0.2] transition-all disabled:opacity-50 disabled:cursor-not-allowed text-left"
+              className="w-full flex items-center gap-4 p-4 rounded-xl glass hover:bg-white/[0.1] hover:border-white/[0.2] transition-all disabled:opacity-40 disabled:cursor-not-allowed text-left group"
             >
-              <div className="h-12 w-12 rounded-xl bg-blue-600/15 border border-blue-500/20 flex items-center justify-center flex-shrink-0">
+              <div className="h-12 w-12 rounded-xl bg-blue-600/15 border border-blue-500/20 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
                 <Wallet className="h-6 w-6 text-blue-400" />
               </div>
               <div className="flex-1">
@@ -86,17 +94,16 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Future: passkey option (not yet available) */}
-            <div className="relative">
+            <div className="relative py-1">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-white/[0.07]" />
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-surface-1 px-3 text-xs text-slate-600">coming soon</span>
+                <span className="glass px-3 py-0.5 text-xs text-slate-600 rounded-full border-0">coming soon</span>
               </div>
             </div>
 
-            <div className="w-full flex items-center gap-4 p-4 rounded-xl border border-white/[0.05] bg-white/[0.01] opacity-40 cursor-not-allowed">
+            <div className="w-full flex items-center gap-4 p-4 rounded-xl glass opacity-30 cursor-not-allowed">
               <div className="h-12 w-12 rounded-xl bg-white/[0.05] flex items-center justify-center flex-shrink-0">
                 <Shield className="h-6 w-6 text-slate-500" />
               </div>

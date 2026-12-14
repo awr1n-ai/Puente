@@ -13,8 +13,8 @@ export function Card({ children, className, hover, onClick, as: Tag = 'div' }: C
   return (
     <Tag
       className={twMerge(
-        'rounded-2xl border border-white/[0.07] bg-surface-1 shadow-card',
-        hover && 'transition-all duration-200 hover:border-white/[0.12] hover:shadow-card-hover hover:bg-surface-2',
+        'rounded-2xl glass-card',
+        hover && 'transition-all duration-200 hover:bg-white/[0.08] hover:border-white/[0.18] hover:shadow-card-hover cursor-pointer',
         onClick && 'cursor-pointer',
         className
       )}
@@ -33,7 +33,7 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={twMerge('px-6 py-5 border-b border-white/[0.06]', className)}>
+    <div className={twMerge('px-6 py-5 border-b border-white/[0.07]', className)}>
       {children}
     </div>
   );
@@ -57,7 +57,7 @@ export function CardFooter({
   className?: string;
 }) {
   return (
-    <div className={twMerge('px-6 py-4 border-t border-white/[0.06]', className)}>
+    <div className={twMerge('px-6 py-4 border-t border-white/[0.07]', className)}>
       {children}
     </div>
   );

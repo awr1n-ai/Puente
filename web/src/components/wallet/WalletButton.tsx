@@ -37,7 +37,7 @@ export function WalletButton() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/[0.1] hover:bg-white/[0.1] transition-colors"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-xl glass hover:bg-white/[0.1] transition-all hover:border-white/[0.2]"
       >
         <span className="h-2 w-2 rounded-full bg-emerald-400" />
         <span className="text-sm font-mono text-white">
@@ -47,7 +47,7 @@ export function WalletButton() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-white/[0.1] bg-navy-800 shadow-[0_16px_60px_rgba(0,0,0,0.5)] z-50 p-2">
+        <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl glass-strong shadow-[0_16px_60px_rgba(0,0,0,0.5)] z-50 p-2">
           <div className="px-3 py-2 mb-1">
             <p className="text-xs text-slate-500 mb-0.5">Connected wallet</p>
             <p className="text-sm font-mono text-white break-all">{publicKey}</p>

@@ -2,7 +2,7 @@ import React from 'react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 'glass';
 type Size = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -15,13 +15,17 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-glow/30 shadow-sm border border-blue-500/20',
+    'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-glow border border-blue-500/30 hover:shadow-[0_0_28px_rgba(37,99,235,0.6)]',
   secondary:
-    'bg-white/5 hover:bg-white/10 text-white border border-white/10 hover:border-white/20',
-  ghost: 'bg-transparent hover:bg-white/5 text-slate-300 hover:text-white',
-  danger: 'bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30',
+    'glass hover:bg-white/[0.1] text-white hover:border-white/[0.2]',
+  glass:
+    'glass-md hover:bg-white/[0.1] text-white hover:border-white/[0.2] shadow-inner-glow',
+  ghost:
+    'bg-transparent hover:bg-white/[0.06] text-slate-300 hover:text-white border border-transparent hover:border-white/[0.1]',
+  danger:
+    'glass text-red-400 border-red-500/30 hover:bg-red-500/[0.15] hover:border-red-500/40',
   outline:
-    'bg-transparent hover:bg-white/5 text-white border border-white/20 hover:border-white/40',
+    'bg-transparent hover:bg-white/[0.06] text-white border border-white/[0.15] hover:border-white/[0.3]',
 };
 
 const sizes: Record<Size, string> = {
@@ -47,7 +51,7 @@ export function Button({
         clsx(
           'inline-flex items-center justify-center gap-2 font-medium',
           'transition-all duration-150 cursor-pointer',
-          'disabled:opacity-50 disabled:cursor-not-allowed',
+          'disabled:opacity-40 disabled:cursor-not-allowed',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50',
           variants[variant],
           sizes[size],

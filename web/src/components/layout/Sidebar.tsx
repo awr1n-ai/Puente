@@ -24,9 +24,9 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden lg:flex w-60 flex-shrink-0 flex-col border-r border-white/[0.07] bg-navy-900 h-screen sticky top-0">
+    <aside className="hidden lg:flex w-60 flex-shrink-0 flex-col border-r border-white/[0.07] h-screen sticky top-0" style={{ background: 'rgba(6,11,24,0.7)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <div className="flex items-center gap-2.5 px-5 h-16 border-b border-white/[0.06]">
-        <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+        <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-blue-400 to-blue-700 flex items-center justify-center shadow-blue-glow">
           <span className="text-white font-bold text-sm">P</span>
         </div>
         <span className="text-white font-semibold text-lg">Puente</span>
@@ -43,10 +43,10 @@ export function Sidebar() {
               key={href}
               href={href}
               className={clsx(
-                'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors',
+                'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all',
                 active
-                  ? 'bg-blue-600/15 text-blue-400 border border-blue-500/20'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                  ? 'bg-blue-600/15 text-blue-400 border border-blue-500/25 shadow-[0_0_12px_rgba(37,99,235,0.15)]'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
               )}
             >
               <Icon className="h-4 w-4 flex-shrink-0" />
@@ -59,7 +59,7 @@ export function Sidebar() {
       <div className="px-3 py-4 border-t border-white/[0.06]">
         <Link
           href="/recipient"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors border border-transparent"
         >
           <ArrowLeft className="h-4 w-4" />
           Recipient View
