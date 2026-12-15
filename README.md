@@ -90,23 +90,21 @@ work, not done in this merge.)
 
 ## Tooling
 
-- **pnpm workspaces** for the monorepo root, `/web`, and `/packages/*`.
-- **Package manager (open issue):** `/server` was built with `npm` and ships
-  its own `server/package-lock.json`. It has **not** been converted to pnpm
-  by this merge — doing so safely requires validating that every one of its
-  real runtime dependencies (`@stellar/stellar-sdk`, `@supabase/supabase-js`,
-  `axios`, `cors`, `dotenv`, `express`, `nodemon`) resolves identically from
-  a root `pnpm-lock.yaml` before the npm lockfile can be deleted. That
-  validation has not been performed. Until then, **two package managers are
-  present in this repo** (pnpm at the root/`web`/`packages`, npm in
-  `/server`) — do not add a third, and do not delete
-  `server/package-lock.json` until the pnpm conversion is verified.
-- **Dependency version conflict (open issue):** the original contract
-  scaffold pinned `express@4.22.3`; the real, deployed backend runs
-  `express@^5.3.0`. These are incompatible majors. This merge kept the real
-  backend's `express@^5.3.0` (since the live routes are written against it)
-  and did **not** silently downgrade it — Ayush/Aryan need to explicitly
-  confirm which version is the project standard.
+- **pnpm workspaces only** — `/server` has been converted from npm to pnpm.
+  Its real runtime dependencies (`@stellar/stellar-sdk`, `@supabase/supabase-js`,
+  `axios`, `cors`, `dotenv`, `express`, `nodemon`) all resolve from the root
+  `pnpm-lock.yaml`; this was verified with a full `pnpm install --frozen-lockfile`
+  from a clean `node_modules`, a dependency-resolution check, and an actual
+  server boot + `/api/health` request before `server/package-lock.json` was
+  removed. There is now exactly one JS lockfile in the repo.
+- **Express 5** is the confirmed backend standard (not the `express@4.22.3`
+  the original contract scaffold had pinned). The real, deployed backend was
+  already written against Express 5, and its actual routes were inspected
+  directly: no wildcard/regex/optional-param routes (the pattern types that
+  changed between Express 4 and 5's `path-to-regexp`), no reliance on
+  Express 5's new auto-forwarded async-rejection behavior (every handler
+  already try/catches its own errors), and only flat (non-nested) query
+  params are read. No code changes were needed for compatibility.
 - Node (see `.nvmrc`).
 - TypeScript strict mode in `/web`. `/server` is currently plain JavaScript
   (`"type": "commonjs"`), not TypeScript.
@@ -115,9 +113,6 @@ work, not done in this merge.)
 
 ## Pending decisions (need Aryan)
 
-- Converting `/server` from npm to pnpm (see "Package manager" above).
-- Resolving the `express` 4 vs 5 pin mismatch (see "Dependency version
-  conflict" above).
 - Stellar CLI version used for `stellar contract bindings typescript`
   (needed once the contract is actually implemented and deployed).
 - Migrating `/server`'s hardcoded RPC URL / network passphrase defaults into
@@ -127,8 +122,19 @@ work, not done in this merge.)
   duplicate by design, see that file's header comment).
 
 Resolved since the original scaffold: `soroban-sdk` is pinned
-(`contracts/purpose-vault/Cargo.toml`), and root TypeScript/ESLint/Prettier
-versions are pinned in the root `package.json`.
+(`contracts/purpose-vault/Cargo.toml`), root TypeScript/ESLint/Prettier
+versions are pinned in the root `package.json`, `/server` runs on pnpm with
+Express 5 confirmed, and only one JS lockfile exists in the repo.
+
+### Known pre-existing issues (not fixed here — teammate review needed)
+
+- `server/src/routes/gaian.js` imports its Supabase config without
+  destructuring (`const supabase = require('../config/supabase')` instead of
+  `const { supabase } = ...`), so the local `supabase` binding there is
+  actually `{ supabase: <client> }`, not the client. Currently inert — that
+  file never calls `.from()` on it — but worth fixing before it's used.
+- `server/src/routes/health.js` is an empty, unused file. The real
+  `GET /api/health` route is defined inline in `server/src/index.js`.
 
 ## Scripts (root)
 
