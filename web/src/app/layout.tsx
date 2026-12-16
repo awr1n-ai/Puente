@@ -1,6 +1,13 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { WalletProvider } from '@/lib/wallet/provider';
+import dynamic from 'next/dynamic';
+
+const WalletProvider = dynamic(
+  () => import('@/lib/wallet/provider').then(m => ({ default: m.WalletProvider })),
+  { ssr: false }
+);
+
+const DevColdStart = dynamic(() => import('./DevColdStart'), { ssr: false });
 
 export const metadata: Metadata = {
   title: 'Puente — Send Money With a Purpose',
@@ -22,7 +29,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-navy-900 antialiased">
+      <body className="min-h-screen antialiased" style={{ background: '#2e1816' }}>
+        <DevColdStart />
         <WalletProvider>{children}</WalletProvider>
       </body>
     </html>
