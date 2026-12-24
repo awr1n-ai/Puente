@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { useWallet } from '@/lib/wallet/provider';
-import { Button } from '@/components/ui/Button';
-import { Wallet, ExternalLink, Shield, Zap, AlertTriangle } from 'lucide-react';
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useWallet } from "@/lib/wallet/provider";
+import { Button } from "@/components/ui/Button";
+import { Wallet, ExternalLink, Shield, Zap, AlertTriangle } from "lucide-react";
 
 export default function LoginPage() {
   const { connected, connecting, error, connect, freighterInstalled } = useWallet();
   const router = useRouter();
 
   useEffect(() => {
-    if (connected) router.replace('/dashboard');
+    if (connected) router.replace("/dashboard");
   }, [connected, router]);
 
   return (
@@ -42,8 +42,8 @@ export default function LoginPage() {
           <div className="px-8 pt-8 pb-6 border-b border-white/[0.07]">
             <h1 className="text-xl font-bold text-white mb-1">Connect your wallet</h1>
             <p className="text-sm text-slate-400">
-              Puente uses your Stellar wallet to sign transactions. Your private key
-              never leaves your device.
+              Puente uses your Stellar wallet to sign transactions. Your private key never leaves
+              your device.
             </p>
           </div>
 
@@ -59,7 +59,9 @@ export default function LoginPage() {
               </div>
               <div className="flex-1">
                 <p className="font-semibold text-white">Freighter Wallet</p>
-                <p className="text-xs text-slate-500 mt-0.5">Stellar browser wallet · Recommended</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Stellar browser wallet · Recommended
+                </p>
               </div>
               {connecting && (
                 <span className="h-5 w-5 rounded-full border-2 border-blue-400/30 border-t-blue-400 animate-spin" />
@@ -99,7 +101,9 @@ export default function LoginPage() {
                 <div className="w-full border-t border-white/[0.07]" />
               </div>
               <div className="relative flex justify-center">
-                <span className="glass px-3 py-0.5 text-xs text-slate-600 rounded-full border-0">coming soon</span>
+                <span className="glass px-3 py-0.5 text-xs text-slate-600 rounded-full border-0">
+                  coming soon
+                </span>
               </div>
             </div>
 
@@ -133,8 +137,7 @@ export default function LoginPage() {
         </div>
 
         <p className="text-center text-xs text-slate-600 mt-6">
-          By connecting, you agree that this is a testnet demo.
-          No real funds are at risk.
+          By connecting, you agree that this is a testnet demo. No real funds are at risk.
         </p>
       </div>
     </div>

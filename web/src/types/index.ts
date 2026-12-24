@@ -10,7 +10,7 @@
 
 // ---- Spending rules (mirror planned contract Rule enum) ----
 
-export type SpendingRule = 'Free' | 'MerchantLocked' | 'ApprovalRequired';
+export type SpendingRule = "Free" | "MerchantLocked" | "ApprovalRequired";
 
 // ---- Bucket ----
 
@@ -41,18 +41,11 @@ export interface BucketInput {
 }
 
 export type BucketCategory =
-  | 'education'
-  | 'health'
-  | 'food'
-  | 'housing'
-  | 'transport'
-  | 'utilities'
-  | 'free'
-  | 'other';
+  "education" | "health" | "food" | "housing" | "transport" | "utilities" | "free" | "other";
 
 // ---- Bridge ----
 
-export type BridgeStatus = 'pending' | 'active' | 'completed' | 'expired' | 'reclaimed';
+export type BridgeStatus = "pending" | "active" | "completed" | "expired" | "reclaimed";
 
 export interface Bridge {
   id: string;
@@ -79,6 +72,14 @@ export interface BridgeMetadata {
   expiry_date?: string;
   buckets?: BucketInput[];
   contract_id?: string;
+
+  // ---- On-chain link (written by the backend only after the creating
+  // transaction is confirmed SUCCESS). See lib/bridge/onchainId.ts.
+  // The contract's u64 bridge id, as a string. NOT this record's UUID.
+  onchain_bridge_id?: string;
+  onchain_tx_hash?: string;
+  onchain_contract_id?: string;
+  onchain_confirmed_ledger?: number | null;
 }
 
 export interface CreateBridgeInput {
@@ -90,7 +91,7 @@ export interface CreateBridgeInput {
 
 // ---- Approval requests ----
 
-export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
+export type ApprovalStatus = "pending" | "approved" | "rejected";
 
 export interface ApprovalRequest {
   id: string;
@@ -110,7 +111,7 @@ export interface ApprovalRequest {
 
 // ---- Escrow ----
 
-export type EscrowStatus = 'pending' | 'created' | 'funded' | 'completed' | 'disputed';
+export type EscrowStatus = "pending" | "created" | "funded" | "completed" | "disputed";
 
 export interface EscrowMilestone {
   description: string;
@@ -135,9 +136,9 @@ export interface Escrow {
 
 // ---- Transactions / Activity ----
 
-export type TransactionRail = 'bridge' | 'gaian' | 'stellar_soroban' | 'direct';
-export type TransactionDirection = 'inbound' | 'outbound';
-export type TransactionStatus = 'pending' | 'confirmed' | 'failed';
+export type TransactionRail = "bridge" | "gaian" | "stellar_soroban" | "direct";
+export type TransactionDirection = "inbound" | "outbound";
+export type TransactionStatus = "pending" | "confirmed" | "failed";
 
 export interface Transaction {
   id: string;
@@ -180,7 +181,7 @@ export interface GaianOrder {
 export interface WalletState {
   connected: boolean;
   publicKey: string | null;
-  network: 'TESTNET' | 'PUBLIC' | null;
+  network: "TESTNET" | "PUBLIC" | null;
   connecting: boolean;
   error: string | null;
 }
@@ -225,34 +226,34 @@ export interface LocalCurrencyDisplay {
   code: string;
   amount: number;
   rate: number;
-  source: 'oracle' | 'sandbox' | 'unavailable';
+  source: "oracle" | "sandbox" | "unavailable";
   stale: boolean;
 }
 
 // ---- Countries / currencies ----
 
 export const SUPPORTED_COUNTRIES: { code: string; name: string; currency: string }[] = [
-  { code: 'VN', name: 'Vietnam', currency: 'VND' },
-  { code: 'PH', name: 'Philippines', currency: 'PHP' },
-  { code: 'IN', name: 'India', currency: 'INR' },
-  { code: 'MX', name: 'Mexico', currency: 'MXN' },
-  { code: 'NG', name: 'Nigeria', currency: 'NGN' },
-  { code: 'KE', name: 'Kenya', currency: 'KES' },
-  { code: 'CO', name: 'Colombia', currency: 'COP' },
-  { code: 'BD', name: 'Bangladesh', currency: 'BDT' },
-  { code: 'PK', name: 'Pakistan', currency: 'PKR' },
-  { code: 'ID', name: 'Indonesia', currency: 'IDR' },
-  { code: 'GH', name: 'Ghana', currency: 'GHS' },
-  { code: 'ET', name: 'Ethiopia', currency: 'ETB' },
+  { code: "VN", name: "Vietnam", currency: "VND" },
+  { code: "PH", name: "Philippines", currency: "PHP" },
+  { code: "IN", name: "India", currency: "INR" },
+  { code: "MX", name: "Mexico", currency: "MXN" },
+  { code: "NG", name: "Nigeria", currency: "NGN" },
+  { code: "KE", name: "Kenya", currency: "KES" },
+  { code: "CO", name: "Colombia", currency: "COP" },
+  { code: "BD", name: "Bangladesh", currency: "BDT" },
+  { code: "PK", name: "Pakistan", currency: "PKR" },
+  { code: "ID", name: "Indonesia", currency: "IDR" },
+  { code: "GH", name: "Ghana", currency: "GHS" },
+  { code: "ET", name: "Ethiopia", currency: "ETB" },
 ];
 
 export const BUCKET_CATEGORIES: { value: BucketCategory; label: string; emoji: string }[] = [
-  { value: 'education', label: 'Education', emoji: '📚' },
-  { value: 'health', label: 'Health & Medicine', emoji: '💊' },
-  { value: 'food', label: 'Food & Groceries', emoji: '🛒' },
-  { value: 'housing', label: 'Housing & Rent', emoji: '🏠' },
-  { value: 'transport', label: 'Transport', emoji: '🚌' },
-  { value: 'utilities', label: 'Utilities & Bills', emoji: '💡' },
-  { value: 'free', label: 'Free Spending', emoji: '💳' },
-  { value: 'other', label: 'Other', emoji: '📦' },
+  { value: "education", label: "Education", emoji: "📚" },
+  { value: "health", label: "Health & Medicine", emoji: "💊" },
+  { value: "food", label: "Food & Groceries", emoji: "🛒" },
+  { value: "housing", label: "Housing & Rent", emoji: "🏠" },
+  { value: "transport", label: "Transport", emoji: "🚌" },
+  { value: "utilities", label: "Utilities & Bills", emoji: "💡" },
+  { value: "free", label: "Free Spending", emoji: "💳" },
+  { value: "other", label: "Other", emoji: "📦" },
 ];

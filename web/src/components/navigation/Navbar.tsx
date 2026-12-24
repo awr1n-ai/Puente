@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { WalletButton } from '@/components/wallet/WalletButton';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { WalletButton } from "@/components/wallet/WalletButton";
 
 export function Navbar() {
   const pathname = usePathname();
-  const isLanding = pathname === '/';
+  const isLanding = pathname === "/";
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-40 glass-nav">
@@ -22,16 +22,25 @@ export function Navbar() {
           <div className="flex items-center gap-6">
             {isLanding && (
               <div className="hidden md:flex items-center gap-6">
-                <a href="#how-it-works" className="text-sm text-slate-400 hover:text-white transition-colors">
+                <a
+                  href="#how-it-works"
+                  className="text-sm text-slate-400 hover:text-white transition-colors"
+                >
                   How it works
                 </a>
-                <a href="#for-recipients" className="text-sm text-slate-400 hover:text-white transition-colors">
+                <a
+                  href="#for-recipients"
+                  className="text-sm text-slate-400 hover:text-white transition-colors"
+                >
                   For families
                 </a>
               </div>
             )}
             {!isLanding && (
-              <Link href="/dashboard" className="text-sm text-slate-400 hover:text-white transition-colors">
+              <Link
+                href="/dashboard"
+                className="text-sm text-slate-400 hover:text-white transition-colors"
+              >
                 Dashboard
               </Link>
             )}

@@ -1,13 +1,14 @@
-'use client';
+"use client";
 
-import { useWallet } from '@/lib/wallet/provider';
-import { truncateAddress } from '@/lib/formatting/stellar';
-import { Button } from '@/components/ui/Button';
-import { Wallet, ChevronDown, LogOut } from 'lucide-react';
-import { useState, useRef, useEffect } from 'react';
+import { useWallet } from "@/lib/wallet/provider";
+import { truncateAddress } from "@/lib/formatting/stellar";
+import { Button } from "@/components/ui/Button";
+import { Wallet, ChevronDown, LogOut } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
 
 export function WalletButton() {
-  const { connected, publicKey, connecting, error, connect, disconnect, freighterInstalled } = useWallet();
+  const { connected, publicKey, connecting, error, connect, disconnect, freighterInstalled } =
+    useWallet();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -15,8 +16,8 @@ export function WalletButton() {
     const handler = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
   }, []);
 
   if (!connected) {
@@ -28,7 +29,7 @@ export function WalletButton() {
         variant="primary"
         size="sm"
       >
-        {connecting ? 'Connecting…' : 'Connect Wallet'}
+        {connecting ? "Connecting…" : "Connect Wallet"}
       </Button>
     );
   }
@@ -41,7 +42,7 @@ export function WalletButton() {
       >
         <span className="h-2 w-2 rounded-full bg-emerald-400" />
         <span className="text-sm font-mono text-white">
-          {publicKey ? truncateAddress(publicKey, 4) : '…'}
+          {publicKey ? truncateAddress(publicKey, 4) : "…"}
         </span>
         <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
       </button>
@@ -54,7 +55,10 @@ export function WalletButton() {
           </div>
           <div className="border-t border-white/[0.07] my-1" />
           <button
-            onClick={() => { disconnect(); setOpen(false); }}
+            onClick={() => {
+              disconnect();
+              setOpen(false);
+            }}
             className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-sm text-red-400 hover:bg-red-500/10 transition-colors"
           >
             <LogOut className="h-4 w-4" />

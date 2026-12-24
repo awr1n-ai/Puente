@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "preserve",
@@ -15,21 +11,11 @@
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@puente/shared": [
-        "../packages/shared/types.ts"
-      ],
-      "@puente/shared/types": [
-        "../packages/shared/types.ts"
-      ],
-      "@puente/shared/config": [
-        "../packages/shared/config.ts"
-      ],
-      "@puente/bindings": [
-        "../packages/bindings/index.ts"
-      ]
+      "@/*": ["./src/*"],
+      "@puente/shared": ["../packages/shared/types.ts"],
+      "@puente/shared/types": ["../packages/shared/types.ts"],
+      "@puente/shared/config": ["../packages/shared/config.ts"],
+      "@puente/bindings": ["../packages/bindings/src/index.ts"]
     },
     "plugins": [
       {
@@ -38,16 +24,13 @@
     ],
     "allowJs": true,
     "noEmit": true,
+    // test/*.test.ts run directly on Node 24 (native type stripping), which
+    // requires explicit .ts import specifiers. Safe here because noEmit.
+    "allowImportingTsExtensions": true,
     "incremental": true,
     "resolveJsonModule": true,
     "isolatedModules": true
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
 }
