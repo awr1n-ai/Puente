@@ -228,3 +228,54 @@ rehearsed and confirmed that specific click-through beforehand.
 - [ ] If a live signed transaction _will_ be attempted (beyond this
       script's scope), that must be rehearsed and confirmed working in a
       real browser beforehand — this script does not assume or require it.
+
+---
+
+## Wallet rehearsal checklist — for Aryan to perform before relying on a live signed transaction
+
+Nothing below has been performed by any automated process that built this
+project — no Freighter extension was available in that environment, and no
+real USDC transaction was submitted at any point. This is the precise,
+ordered checklist for a human to actually exercise the sign → submit →
+confirm path for the first time, well before Demo Day, not live on stage.
+
+1. **Connect Freighter** — install the extension if needed, open it against
+   the app's `/login` page.
+2. **Verify Stellar Testnet** — in Freighter's own network selector, confirm
+   it reads Testnet, not Mainnet or Futurenet. The app will refuse to
+   proceed with a signature request if this doesn't match (`WrongNetworkError`),
+   but confirm it directly in the wallet first regardless.
+3. **Verify the sender's Testnet USDC balance and trustline** — the sender
+   account needs an established trustline to the USDC SAC
+   (`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`, issuer
+   `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`) and a real
+   balance large enough to cover the bucket allocations about to be created.
+4. **Verify the recipient's trustline** — the recipient account needs the
+   same USDC trustline established before it can ever receive a `spend`.
+5. **Create a bridge** — fill in the `/dashboard/create` wizard with the
+   sender's own address, a real recipient address, and at least one bucket.
+6. **Build unsigned XDR** — click "Create Bridge on Testnet." Confirm the
+   app shows the real escrow-amount warning before anything is signed.
+7. **Confirm the authorized wallet identity** — before Freighter's prompt
+   appears, confirm the app is requesting a signature from the sender's own
+   connected address, not a mismatched one — the UI should never let this
+   get as far as a mismatched prompt, but verify it anyway the first time.
+8. **Sign using Freighter** — approve the prompt.
+9. **Submit and poll** — confirm the UI moves through `submitting` and
+   lands on either a `pending` or `success` state, never silently closing
+   or jumping straight to a claimed success with no hash shown.
+10. **Verify the confirmed transaction hash** — copy it and open it directly
+    on stellar.expert Testnet to independently confirm `SUCCESS` and the
+    `create_bridge` return value, rather than trusting the app's own report
+    alone.
+11. **Refresh and verify bridge details** — reload the bridge detail page
+    and confirm the on-chain panel reads the same allocated/remaining
+    figures the transaction just established.
+12. **Test approval and reclaim as appropriate** — for an `ApprovalRequired`
+    bucket, have the recipient request a spend, copy the request ID, and
+    have the sender approve it with their own wallet; for reclaim, this
+    requires a bucket whose expiry has already passed.
+
+This checklist was prepared, not executed. Until a human completes it,
+treat the live signed-transaction path as implemented-but-unrehearsed, not
+proven — see `docs/KNOWN_LIMITATIONS.md`.

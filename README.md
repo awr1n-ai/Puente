@@ -295,13 +295,14 @@ Summary:
 ## N. Repository
 
 - **GitHub:** <https://github.com/awr1n-ai/Puente>
-- **Default branch (`main`):** does **not** currently contain the
-  PurposeVault contract, the backend's `/api/contract` integration, or the
-  frontend's on-chain wiring — that work lives on `integration/reconciled`
-  and has not yet been merged. Anyone reviewing this project from the
-  default branch alone will see an earlier, incomplete state. See
-  [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) for what
-  this means for judging and what must be done about it before Demo Day.
+- **Default branch (`main`):** contains the complete implementation —
+  the PurposeVault contract, the backend's `/api/contract` integration,
+  the frontend's on-chain wiring, Task 10's security hardening, and this
+  documentation. `integration/reconciled` was merged into `main` via
+  [PR #3](https://github.com/awr1n-ai/Puente/pull/3) (merge commit
+  `711c560`), reconciled with the independent frontend redesign that had
+  landed on `main` separately via PR #2. Anyone reviewing the default
+  branch now sees the full, current state of the project.
 
 ## O. Demo link
 

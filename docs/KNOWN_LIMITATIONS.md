@@ -98,14 +98,17 @@ the on-chain remittance flow this project's differentiator rests on:
 
 ## Repository / submission-process
 
-### `origin/main` does not contain this project's real work
+### ~~`origin/main` does not contain this project's real work~~ — RESOLVED
 
-The PurposeVault contract, the backend's `/api/contract` integration, and
-the frontend's on-chain wiring all live on the `integration/reconciled`
-branch, which has never been merged into `main` and has no open pull
-request. See
-[`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md#the-most-urgent-concrete-blocker-this-audit-found)
-for why this is the single most urgent item before Demo Day.
+This was true as of an earlier audit pass. It no longer is:
+`integration/reconciled` was merged into `main` via
+[PR #3](https://github.com/awr1n-ai/Puente/pull/3), reconciled with the
+independent frontend redesign (PR #2). `main` now contains the PurposeVault
+contract, the backend's `/api/contract` integration, the frontend's
+on-chain wiring, and this documentation — verified directly against the
+GitHub API. See
+[`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md#resolved--the-main-branch-gap-previously-flagged-here)
+for the verification detail.
 
 ### Submission status on stellarpassport.xyz is unverified
 

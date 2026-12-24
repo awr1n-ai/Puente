@@ -127,21 +127,21 @@ this as if it were confirmed.** Aryan (or a teammate with platform access)
 must check stellarpassport.xyz and, if relevant, dorahacks.io/hackathon/
 stellar-hacks-full-orbit directly.
 
-## The most urgent, concrete blocker this audit found
+## RESOLVED — the main-branch gap previously flagged here
 
-**`origin/main` — this repository's default branch, and almost certainly
-what a Stellar Passport repo link points at — does not contain the
-PurposeVault contract, the backend's on-chain integration, or the frontend's
-wallet-signing wiring.** It sits 35 commits behind the `integration/
-reconciled` branch where all of that work lives, and no pull request from
-`integration/reconciled` into `main` currently exists (`gh pr list` shows
-only PR #1 — backend scaffold, still open — and PR #2 — frontend redesign,
-merged; nothing for the integration branch). A judge following the GitHub
-link as submitted would see an early, frontend-only state of this project,
-not what is described in this README.
+An earlier pass of this audit found `origin/main` (the repository's default
+branch, and almost certainly what a Stellar Passport repo link points at)
+contained none of the PurposeVault contract, the backend's on-chain
+integration, or the frontend's wallet-signing wiring — 35 commits behind
+`integration/reconciled`, with no pull request open between them.
 
-**This is squarely Aryan's call** (this audit was explicitly instructed not
-to push, merge, or open a PR), but it should be treated as the single
-highest-priority action before Demo Day: either open and merge a PR from
-`integration/reconciled` into `main`, or make `integration/reconciled` the
-submitted/linked branch if the platform allows specifying one.
+**This is now fixed.** `integration/reconciled` was merged into `main` via
+[PR #3](https://github.com/awr1n-ai/Puente/pull/3) (merge commit `711c560`),
+reconciling it with the independent frontend redesign (PR #2) that had
+landed on `main` in the meantime. Verified directly against the GitHub API
+(not merely local git state): `main`'s root now lists `contracts/`,
+`server/`, `docs/`, and `packages/`; the README no longer describes the
+contract as scaffold-only; `server/src/services/purposeVault.js` on `main`
+contains `verifyCreateBridgeTransaction`; and all five `docs/*.md` files are
+present. A judge following the GitHub link today sees the complete,
+current project — no further branch action is required on this point.
