@@ -1,14 +1,13 @@
-﻿const express = require('express');
+﻿const express = require("express");
 const router = express.Router();
-const { supabase } = require('../config/supabase');
+const { getSupabase } = require("../config/supabase");
+const requireSupabase = require("../middleware/requireSupabase");
 
-router.get('/', async (req, res) => {
+router.get("/", requireSupabase, async (req, res) => {
   try {
+    const supabase = getSupabase();
     const limit = Math.min(Number(req.query.limit) || 50, 200);
-    const { data, error } = await supabase
-      .from('transactions')
-      .select('*')
-      .limit(limit);
+    const { data, error } = await supabase.from("transactions").select("*").limit(limit);
     if (error) return res.status(500).json({ ok: false, error: error.message });
     return res.json({ ok: true, transactions: data || [] });
   } catch (err) {
@@ -16,14 +15,11 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post("/", requireSupabase, async (req, res) => {
   try {
+    const supabase = getSupabase();
     const payload = req.body || {};
-    const { data, error } = await supabase
-      .from('transactions')
-      .insert(payload)
-      .select()
-      .single();
+    const { data, error } = await supabase.from("transactions").insert(payload).select().single();
     if (error) return res.status(400).json({ ok: false, error: error.message });
     return res.status(201).json({ ok: true, transaction: data });
   } catch (err) {

@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { Navbar } from '@/components/navigation/Navbar';
+import Link from "next/link";
+import { Navbar } from "@/components/navigation/Navbar";
 import {
   ArrowRight,
   Shield,
@@ -10,7 +10,7 @@ import {
   Lock,
   Clock,
   ScanLine,
-} from 'lucide-react';
+} from "lucide-react";
 
 export default function LandingPage() {
   return (
@@ -36,9 +36,9 @@ export default function LandingPage() {
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed mb-10">
-            Puente lets you send USDC in purpose-based spending buckets.
-            Your family receives funds they can only use for what you intended —
-            school, medicine, rent — with full transparency on every payment.
+            Puente lets you send USDC in purpose-based spending buckets. Your family receives funds
+            they can only use for what you intended — school, medicine, rent — with full
+            transparency on every payment.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -66,7 +66,9 @@ export default function LandingPage() {
                   <p className="text-white font-semibold">Linh → Mẹ in Vietnam</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-white">$300 <span className="text-sm font-normal text-slate-500">USDC</span></p>
+                  <p className="text-2xl font-bold text-white">
+                    $300 <span className="text-sm font-normal text-slate-500">USDC</span>
+                  </p>
                   <span className="inline-flex items-center gap-1 text-xs text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                     Active
@@ -75,12 +77,23 @@ export default function LandingPage() {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { name: 'School', amount: 150, color: 'bg-blue-500', rule: 'Free', pct: 60 },
-                  { name: 'Medicine', amount: 100, color: 'bg-purple-500', rule: 'Merchant Locked', pct: 25 },
-                  { name: 'Free', amount: 50, color: 'bg-emerald-500', rule: 'Free', pct: 10 },
+                  { name: "School", amount: 150, color: "bg-blue-500", rule: "Free", pct: 60 },
+                  {
+                    name: "Medicine",
+                    amount: 100,
+                    color: "bg-purple-500",
+                    rule: "Merchant Locked",
+                    pct: 25,
+                  },
+                  { name: "Free", amount: 50, color: "bg-emerald-500", rule: "Free", pct: 10 },
                 ].map((bucket) => (
-                  <div key={bucket.name} className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-4">
-                    <div className={`h-8 w-8 rounded-lg ${bucket.color}/20 flex items-center justify-center mb-3`}>
+                  <div
+                    key={bucket.name}
+                    className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-4"
+                  >
+                    <div
+                      className={`h-8 w-8 rounded-lg ${bucket.color}/20 flex items-center justify-center mb-3`}
+                    >
                       <div className={`h-3 w-3 rounded-sm ${bucket.color}/80`} />
                     </div>
                     <p className="text-sm font-medium text-white mb-0.5">{bucket.name}</p>
@@ -111,11 +124,11 @@ export default function LandingPage() {
               <h3 className="text-lg font-semibold text-white mb-3">Without Puente</h3>
               <ul className="space-y-2.5 text-sm text-slate-400">
                 {[
-                  'You wire $300 — it lands in a bank account',
-                  'No visibility into how it\'s spent',
-                  'Money gets used for unexpected things',
-                  'You can\'t enforce your intentions',
-                  'Trust is fragile, relationships are strained',
+                  "You wire $300 — it lands in a bank account",
+                  "No visibility into how it's spent",
+                  "Money gets used for unexpected things",
+                  "You can't enforce your intentions",
+                  "Trust is fragile, relationships are strained",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <span className="mt-0.5 text-red-500">×</span>
@@ -132,11 +145,11 @@ export default function LandingPage() {
               <h3 className="text-lg font-semibold text-white mb-3">With Puente</h3>
               <ul className="space-y-2.5 text-sm text-slate-400">
                 {[
-                  'Create spending buckets for each purpose',
-                  'Recipients pay merchants directly via QR',
-                  'Large payments require your approval',
-                  'Real-time visibility on every transaction',
-                  'Unused funds come back to you automatically',
+                  "Create spending buckets for each purpose",
+                  "Recipients pay merchants directly via QR",
+                  "Large payments require your approval",
+                  "Real-time visibility on every transaction",
+                  "Unused funds come back to you automatically",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <CheckCircle className="h-4 w-4 mt-0.5 text-emerald-500 flex-shrink-0" />
@@ -153,7 +166,9 @@ export default function LandingPage() {
       <section id="how-it-works" className="py-24 px-4 border-t border-white/[0.05]">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-xs text-blue-400 uppercase tracking-widest font-medium mb-3">The Process</p>
+            <p className="text-xs text-blue-400 uppercase tracking-widest font-medium mb-3">
+              The Process
+            </p>
             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">How Puente works</h2>
             <p className="text-slate-400 max-w-xl mx-auto">
               A simple four-step process that gives you complete control from Seoul to Hanoi.
@@ -163,32 +178,37 @@ export default function LandingPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
-                step: '01',
+                step: "01",
                 icon: Globe,
-                title: 'Create a Bridge',
-                desc: 'Set a recipient wallet address, total amount, and destination country.',
+                title: "Create a Bridge",
+                desc: "Set a recipient wallet address, total amount, and destination country.",
               },
               {
-                step: '02',
+                step: "02",
                 icon: Layers,
-                title: 'Allocate buckets',
-                desc: 'Divide funds into 2–4 purpose buckets: school, medicine, rent, and free spending.',
+                title: "Allocate buckets",
+                desc: "Divide funds into 2–4 purpose buckets: school, medicine, rent, and free spending.",
               },
               {
-                step: '03',
+                step: "03",
                 icon: ScanLine,
-                title: 'Spend with purpose',
-                desc: 'Your family scans QR codes at approved merchants. Each bucket enforces its own rules.',
+                title: "Spend with purpose",
+                desc: "Your family scans QR codes at approved merchants. Each bucket enforces its own rules.",
               },
               {
-                step: '04',
+                step: "04",
                 icon: Activity,
-                title: 'Track every payment',
-                desc: 'You see every transaction in real time. Approve large payments from your phone.',
+                title: "Track every payment",
+                desc: "You see every transaction in real time. Approve large payments from your phone.",
               },
             ].map(({ step, icon: Icon, title, desc }) => (
-              <div key={step} className="relative rounded-2xl border border-white/[0.07] bg-surface-1 p-6">
-                <div className="absolute -top-3 -left-1 text-xs font-bold text-slate-600">{step}</div>
+              <div
+                key={step}
+                className="relative rounded-2xl border border-white/[0.07] bg-surface-1 p-6"
+              >
+                <div className="absolute -top-3 -left-1 text-xs font-bold text-slate-600">
+                  {step}
+                </div>
                 <div className="h-10 w-10 rounded-xl bg-blue-600/15 border border-blue-500/20 flex items-center justify-center mb-4">
                   <Icon className="h-5 w-5 text-blue-400" />
                 </div>
@@ -205,38 +225,45 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <p className="text-xs text-blue-400 uppercase tracking-widest font-medium mb-3">Spending Rules</p>
+              <p className="text-xs text-blue-400 uppercase tracking-widest font-medium mb-3">
+                Spending Rules
+              </p>
               <h2 className="text-3xl sm:text-4xl font-bold text-white mb-5">
                 Every bucket plays by its own rules
               </h2>
               <p className="text-slate-400 leading-relaxed mb-8">
-                You choose exactly how each bucket can be spent. The smart contract
-                enforces the rules — no workarounds, no surprises.
+                You choose exactly how each bucket can be spent. The smart contract enforces the
+                rules — no workarounds, no surprises.
               </p>
 
               <div className="space-y-4">
                 {[
                   {
-                    icon: '🔓',
-                    title: 'Free',
-                    desc: 'Recipient can spend anywhere, any time, within the balance.',
-                    color: 'emerald',
+                    icon: "🔓",
+                    title: "Free",
+                    desc: "Recipient can spend anywhere, any time, within the balance.",
+                    color: "emerald",
                   },
                   {
-                    icon: '🏪',
-                    title: 'Merchant Locked',
-                    desc: 'Payments only go to wallet addresses you pre-approve — specific pharmacies, schools, landlords.',
-                    color: 'orange',
+                    icon: "🏪",
+                    title: "Merchant Locked",
+                    desc: "Payments only go to wallet addresses you pre-approve — specific pharmacies, schools, landlords.",
+                    color: "orange",
                   },
                   {
-                    icon: '✋',
-                    title: 'Approval Required',
-                    desc: 'The recipient requests a payment and you approve it from your device before any money moves.',
-                    color: 'purple',
+                    icon: "✋",
+                    title: "Approval Required",
+                    desc: "The recipient requests a payment and you approve it from your device before any money moves.",
+                    color: "purple",
                   },
                 ].map(({ icon, title, desc, color }) => (
-                  <div key={title} className="flex gap-4 p-4 rounded-xl border border-white/[0.07] bg-surface-1">
-                    <div className={`text-xl flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-xl bg-${color}-500/10`}>
+                  <div
+                    key={title}
+                    className="flex gap-4 p-4 rounded-xl border border-white/[0.07] bg-surface-1"
+                  >
+                    <div
+                      className={`text-xl flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-xl bg-${color}-500/10`}
+                    >
                       {icon}
                     </div>
                     <div>
@@ -249,7 +276,9 @@ export default function LandingPage() {
             </div>
 
             <div className="rounded-2xl border border-white/[0.1] bg-surface-1 p-6 shadow-card">
-              <p className="text-xs text-slate-500 uppercase tracking-wider mb-4">Approval request</p>
+              <p className="text-xs text-slate-500 uppercase tracking-wider mb-4">
+                Approval request
+              </p>
               <div className="space-y-3">
                 <div className="flex items-start gap-3 p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <div className="h-9 w-9 rounded-xl bg-purple-500/15 flex items-center justify-center flex-shrink-0">
@@ -290,16 +319,16 @@ export default function LandingPage() {
                   Large payments, protected by escrow
                 </h2>
                 <p className="text-slate-400 leading-relaxed mb-6">
-                  When a payment is too large to approve instantly, Puente creates
-                  a trustless escrow contract on Stellar. Funds are locked until
-                  milestones are met — both parties are protected.
+                  When a payment is too large to approve instantly, Puente creates a trustless
+                  escrow contract on Stellar. Funds are locked until milestones are met — both
+                  parties are protected.
                 </p>
                 <div className="space-y-2.5">
                   {[
-                    'Milestone-based release',
-                    'Dispute resolution built in',
-                    'Fully on-chain via Trustless Work',
-                    'No intermediary holds your money',
+                    "Milestone-based release",
+                    "Dispute resolution built in",
+                    "Fully on-chain via Trustless Work",
+                    "No intermediary holds your money",
                   ].map((item) => (
                     <div key={item} className="flex items-center gap-2 text-sm text-slate-300">
                       <Shield className="h-4 w-4 text-amber-400 flex-shrink-0" />
@@ -310,15 +339,23 @@ export default function LandingPage() {
               </div>
               <div className="space-y-3">
                 {[
-                  { milestone: 'Medical consultation', amount: '$120', status: 'completed' },
-                  { milestone: 'Medication course', amount: '$60', status: 'funded' },
-                  { milestone: 'Follow-up visit', amount: '$80', status: 'pending' },
+                  { milestone: "Medical consultation", amount: "$120", status: "completed" },
+                  { milestone: "Medication course", amount: "$60", status: "funded" },
+                  { milestone: "Follow-up visit", amount: "$80", status: "pending" },
                 ].map(({ milestone, amount, status }) => (
-                  <div key={milestone} className="flex items-center gap-4 p-4 rounded-xl bg-white/[0.04] border border-white/[0.07]">
-                    <div className={`h-2.5 w-2.5 rounded-full flex-shrink-0 ${
-                      status === 'completed' ? 'bg-emerald-400' :
-                      status === 'funded' ? 'bg-blue-400' : 'bg-slate-500'
-                    }`} />
+                  <div
+                    key={milestone}
+                    className="flex items-center gap-4 p-4 rounded-xl bg-white/[0.04] border border-white/[0.07]"
+                  >
+                    <div
+                      className={`h-2.5 w-2.5 rounded-full flex-shrink-0 ${
+                        status === "completed"
+                          ? "bg-emerald-400"
+                          : status === "funded"
+                            ? "bg-blue-400"
+                            : "bg-slate-500"
+                      }`}
+                    />
                     <div className="flex-1">
                       <p className="text-sm font-medium text-white">{milestone}</p>
                       <p className="text-xs text-slate-500 capitalize">{status}</p>
@@ -338,12 +375,15 @@ export default function LandingPage() {
           <p className="text-xs text-slate-500 uppercase tracking-widest mb-8">Powered by</p>
           <div className="flex flex-wrap items-center justify-center gap-6">
             {[
-              { name: 'Stellar Network', desc: 'Testnet · Soroban smart contracts' },
-              { name: 'Trustless Work', desc: 'On-chain escrow infrastructure' },
-              { name: 'Reflector Oracle', desc: 'Real-time USDC price feeds' },
-              { name: 'Freighter', desc: 'Browser wallet signing' },
+              { name: "Stellar Network", desc: "Testnet · Soroban smart contracts" },
+              { name: "PurposeVault", desc: "Audited Soroban bucket contract" },
+              { name: "USDC (Circle)", desc: "Stellar Asset Contract, Testnet" },
+              { name: "Freighter", desc: "Browser wallet signing" },
             ].map(({ name, desc }) => (
-              <div key={name} className="px-6 py-4 rounded-2xl border border-white/[0.07] bg-surface-1 text-left min-w-[160px]">
+              <div
+                key={name}
+                className="px-6 py-4 rounded-2xl border border-white/[0.07] bg-surface-1 text-left min-w-[160px]"
+              >
                 <div className="flex items-center gap-2 mb-1">
                   <Zap className="h-3.5 w-3.5 text-blue-400" />
                   <p className="text-sm font-semibold text-white">{name}</p>
@@ -406,7 +446,13 @@ export default function LandingPage() {
 
 function Activity({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
       <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
     </svg>
   );

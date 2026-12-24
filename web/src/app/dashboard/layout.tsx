@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useWallet } from '@/lib/wallet/provider';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { MobileNav } from '@/components/layout/MobileNav';
-import { WalletButton } from '@/components/wallet/WalletButton';
-import { Spinner } from '@/components/ui/Spinner';
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useWallet } from "@/lib/wallet/provider";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { MobileNav } from "@/components/layout/MobileNav";
+import { WalletButton } from "@/components/wallet/WalletButton";
+import { Spinner } from "@/components/ui/Spinner";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { connected, connecting } = useWallet();
@@ -14,7 +14,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     if (!connecting && !connected) {
-      router.replace('/login');
+      router.replace("/login");
     }
   }, [connected, connecting, router]);
 
@@ -47,6 +47,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Desktop top bar (right side only) */}
         <div className="hidden lg:flex items-center justify-end px-6 h-16 border-b border-white/[0.06]">
           <WalletButton />
+        </div>
+
+        {/* Network banner — every transaction here is on Stellar Testnet. */}
+        <div className="flex items-center justify-center gap-2 px-4 py-1.5 bg-amber-500/10 border-b border-amber-500/20">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          <p className="text-[11px] text-amber-300">
+            <strong>Stellar Testnet</strong> · real transactions, test-network USDC with no monetary
+            value
+          </p>
         </div>
 
         <main className="flex-1 overflow-auto pb-20 lg:pb-6">{children}</main>

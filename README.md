@@ -1,158 +1,327 @@
 # Puente
 
-**Purpose-Bound Cross-Border Remittances & Milestone Escrow on Stellar**
+Puente lets someone sending money across a border attach _rules_ to it, not
+just an amount. A sender splits a transfer into labeled USDC buckets — rent,
+school fees, medicine, free spending — and the Stellar smart contract, not a
+spreadsheet or a promise, enforces how each bucket can be spent before the
+recipient ever touches it.
 
-Puente turns cross-border remittances into programmable, milestone-locked
-disbursements on Stellar — combining a Soroban smart contract
-(`PurposeVault`), Trustless Work milestone escrows, Gaian FX quoting/on-off-ramp
-rails, and a unified Supabase transaction ledger. Built for the Stellar
-"Build Your Bridge" hackathon (team DUNE DEV).
+It helps migrant workers and diaspora families sending remittances home, and
+anyone else (an NGO funding a project, a parent funding a student abroad) who
+needs the money to actually reach its intended purpose. Ordinary USDC transfer
+gives the sender zero control once funds land in a wallet; Puente's contract
+keeps that control programmable — down to locking spend to approved
+merchants, or requiring the sender's sign-off on each payment — while still
+settling instantly and for a fraction of a cent on Stellar.
 
-## Status (as of this integration merge)
+> **Testnet status.** Everything described below as "implemented" has been
+> verified against the real Testnet contract and tests. The wallet-signed
+> transaction flow has not yet been exercised end-to-end through the browser
+> UI — see [Current limitations](#current-limitations--manual-workarounds)
+> and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) before relying
+> on any specific claim.
 
-- **Backend (`/server`)** — implemented and deployed. A working Express API
-  (health, wallet relayer, Trustless Work escrow, Supabase-backed bridge
-  records, Gaian QR quote/order) is live at
-  https://puente-production-795b5cac.up.railway.app. See `server/API.md`
-  for the endpoint reference.
-- **Frontend (`/web`)** — implemented, not yet deployed. A Next.js app
-  (dashboard, bridge/escrow views, Freighter wallet integration) exists but
-  currently talks to its own local type definitions (`web/src/types`)
-  rather than `@puente/shared`, and does not yet call the backend's live
-  API end-to-end.
-- **Contract (`/contracts/purpose-vault`)** — scaffold only. No storage, no
-  logic, no deployment. The 8-function interface (`create_bridge`, `spend`,
-  `request_spend`, `approve_spend`, `set_allowlist`, `reclaim`,
-  `get_bridge`, `quote_local`) is the approved target but none of it exists
-  in code or on testnet yet.
-- **Shared types/config (`/packages/shared`)** — placeholders only
-  (`export type Bucket = unknown`, `PURPOSE_VAULT_CONTRACT_ID = undefined`,
-  etc). Neither the frontend nor backend currently import from this
-  package; it's reserved for once the contract is real.
-- **Bindings (`/packages/bindings`)** — placeholder only (`export {}`).
-  Cannot be generated until the contract is compiled and deployed.
+**Team DUNE DEV** — built for the **Build Your Bridge** hackathon (Stellar
+Chile, Stellar Türkiye, Rise In), Payments & Remittances track.
 
-This README was reconciled on `integration/reconciled` from three previously
-separate branches (`backend`, `frontend`, `contracts-tech`) that had no
-common history prior to this merge, so **no contract logic, deployment, or
-test suite was added by this merge**; only the repository structure was
-combined.
+---
 
-## Architecture Overview
+## A. The problem
 
-- **Smart Contract:** Rust / Soroban (`PurposeVault`) — scaffold only
-- **Backend & Integrations:** Node.js, Express, `@stellar/stellar-sdk`, deployed on Railway
-- **Database:** Supabase (`bridges`, `escrows`, `transactions`)
-- **Frontend:** Next.js, TypeScript, Freighter Wallet
+Cross-border remittances are expensive (commonly 5–7% in fees) and, once the
+money lands, completely unaccountable. A sender funding a family member's
+school fees or medical bills has no way to guarantee the funds are spent that
+way — the money is simply gone from their control the moment it's sent. For
+senders who want to fund something specific rather than hand over
+unconditional cash, there is no middle ground between "wire it and hope" and
+"don't send it at all."
 
-## Key Backend Endpoints
+## B. The solution
 
-- `GET /api/health` — Live service health check
-- `POST /api/escrow/create` — Create Trustless Work milestone escrow (`x-api-key` required)
-- `POST /api/bridge/create` & `GET /api/bridge/:id` — Record and query bridge intents (`x-api-key` required on create)
-- `POST /api/gaian/quote` & `POST /api/gaian/order` — INR/USDC FX quotes and orders
-- `GET /api/transactions` — Unified ledger across escrow, bridge, and Gaian rails
-- `GET /api/wallet/relayer-info` — Relayer public key & network configuration (`POST /api/wallet/relay` disabled by default, returns 503)
+Puente deploys **PurposeVault**, an audited Soroban smart contract, as the
+actual custodian of the funds. A sender doesn't send USDC to a wallet — they
+escrow it into the contract, split across named buckets, each carrying its
+own spending rule. The recipient can only move funds out of a bucket in the
+way that bucket allows. Nothing here is a backend promise or a database flag;
+every rule is enforced by the contract itself, on-chain, and is verifiable by
+anyone with the bridge ID.
 
-## Quick Start & Live Verification
+## C. Sender and recipient workflow
+
+1. **Sender** connects a Stellar wallet (Freighter) and creates a bridge:
+   a recipient address plus one or more buckets, each with an amount, a
+   spending rule, and optionally an expiry date and a daily limit.
+2. Creating the bridge is a single on-chain transaction that escrows the
+   **full allocation** from the sender into the contract — the money moves
+   immediately, not on each later spend.
+3. **Recipient** connects their own wallet and spends from their buckets
+   according to each bucket's rule (below). Every spend is its own signed,
+   on-chain transaction from the recipient's wallet.
+4. If a bucket has an expiry and still has a balance after that date, the
+   **sender** (not the recipient) can reclaim what's left.
+
+Every step requires the correct wallet's signature — the backend never holds
+a user's keys and cannot sign or spend on anyone's behalf (see
+[Architecture](#f-stellar-and-soroban-implementation)).
+
+## D. The three bucket types
+
+| Rule                 | Who can spend                           | How                                                                                                                                                                                                                                                                       |
+| -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Free**             | Recipient                               | Pays any destination address, up to the bucket's remaining balance and daily limit.                                                                                                                                                                                       |
+| **MerchantLocked**   | Recipient                               | Pays only addresses on that bucket's merchant allowlist, which the recipient configures. An empty allowlist blocks all spending from the bucket.                                                                                                                          |
+| **ApprovalRequired** | Recipient _requests_, sender _approves_ | The recipient creates a spend request (destination, amount, memo); the request sits until the **sender** signs a transaction to approve and execute it. There is no on-chain way to list pending requests, so the recipient must tell the sender the request ID directly. |
+
+## E. Expiry and reclaim
+
+Each bucket's `expiry` is optional. If it's set and has passed, the bucket's
+**sender** can call `reclaim` to recover whatever remains unspent — this
+closes the bucket permanently; a reclaimed bucket can never be spent from
+again, even partially. **A bucket created with no expiry can never be
+reclaimed by anyone** — funds inside it are only recoverable by the recipient
+spending them. This is accounted-for, specified contract behavior, not a bug,
+but it means senders who skip expiry are accepting that risk.
+
+The contract enforces one invariant on every mutating call, and it has been
+checked on-chain, not just in unit tests:
+
+```
+allocated == remaining + spent_total + reclaimed_total
+```
+
+## F. Stellar and Soroban implementation
+
+- **Contract:** `PurposeVault`, Rust/Soroban, 10 exported entrypoints
+  (`__constructor`, `create_bridge`, `get_bridge`, `spend`, `request_spend`,
+  `approve_spend`, `set_allowlist`, `reclaim`, `quote_local`, `usdc_token`).
+  89 unit tests. Audited (1 Medium + 4 Low findings, all fixed; no
+  Critical/High).
+- **Security model:** every mutating call checks `require_auth()` on a
+  supplied address **and** that the address matches the bridge's stored
+  sender/recipient — `require_auth()` alone only proves the caller controls
+  the address they supplied, not that it's the right one for this bridge.
+- **Deployment verification:** the deployed WASM's SHA-256 hash has been
+  independently reproduced by rebuilding the committed source — it is
+  byte-identical to what the network reports for the live instance. The
+  deployment is not "trust us," it's checkable by anyone.
+- **Signing model:** the backend builds and simulates every mutating call,
+  returning an **unsigned** transaction. The user's own wallet signs it; the
+  backend then submits the signed transaction and polls for the real network
+  result. The backend holds no user keys at any point.
+- **`quote_local` is deliberately non-functional on this deployment** — no
+  price oracle is configured, so it always fails closed with
+  `#15 MissingOraclePrice`. No exchange rate is invented anywhere in this
+  codebase to paper over that; the UI shows it as explicitly unavailable.
+
+```mermaid
+graph TD
+    subgraph Browser
+        UI[Next.js app<br/>dashboard, create bridge, bucket actions]
+        FW[Freighter wallet<br/>holds the user's keys, signs locally]
+    end
+
+    subgraph "Next.js server (same origin as the browser)"
+        Proxy["/api/contract/* proxy<br/>allowlisted paths only<br/>attaches PUENTE_API_KEY server-side"]
+        LinkProxy["/api/bridge/:id/link-onchain proxy"]
+    end
+
+    subgraph "Express backend"
+        ContractRoutes["/api/contract routes<br/>build unsigned XDR, submit, poll"]
+        BridgeRoutes["/api/bridge routes<br/>Supabase intent records + linking"]
+        Bindings[("@puente/bindings<br/>generated TS client")]
+    end
+
+    Supabase[(Supabase<br/>off-chain intent records)]
+    RPC[Soroban RPC<br/>soroban-testnet.stellar.org]
+    Contract[["PurposeVault contract<br/>Stellar Testnet"]]
+
+    UI -- "fetch /api/contract/..." --> Proxy
+    UI -- "fetch /api/bridge/:id/link-onchain" --> LinkProxy
+    Proxy -- "x-api-key" --> ContractRoutes
+    LinkProxy -- "x-api-key" --> BridgeRoutes
+    ContractRoutes --> Bindings
+    Bindings --> RPC
+    RPC --> Contract
+    BridgeRoutes --> Supabase
+    BridgeRoutes -- "verifies the real\ncreate_bridge transaction\nbefore trusting any hash" --> RPC
+
+    UI -- "unsigned XDR" --> FW
+    FW -- "signed XDR, back through the proxy to /api/contract/submit" --> Proxy
+```
+
+A Supabase bridge record (a UUID) and the contract's own bridge ID (a `u64`)
+are two different identifiers and are never cast into each other. Linking
+them happens only after the creating transaction is confirmed `SUCCESS`, and
+the backend decodes that transaction's envelope to prove it actually invoked
+`create_bridge` on the deployed contract — not merely "some transaction that
+returned an integer" (`request_spend` also returns one). Full detail in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## G. Architecture diagram
+
+See the Mermaid diagram above, and the deeper breakdown — including the
+off-chain-intent vs. confirmed-on-chain-bridge distinction and the
+transaction-pending/failed states — in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## H. Technology stack
+
+| Layer           | Technology                                                       |
+| --------------- | ---------------------------------------------------------------- |
+| Smart contract  | Rust, Soroban SDK `=30.0.0`, target `wasm32v1-none`              |
+| Blockchain      | Stellar Testnet                                                  |
+| Token           | Circle USDC, Stellar Asset Contract, 7 decimals                  |
+| Bindings        | TypeScript, generated via `stellar contract bindings typescript` |
+| Backend         | Node.js 24, Express 5, `@stellar/stellar-sdk` 17.5.0             |
+| Frontend        | Next.js 14, TypeScript (strict), Tailwind CSS                    |
+| Wallet          | Freighter (`@stellar/freighter-api`)                             |
+| Database        | Supabase (off-chain intent records only)                         |
+| Package manager | pnpm workspaces, single root `pnpm-lock.yaml`                    |
+
+## I. Deployed Testnet configuration
+
+| Field                      | Value                                                              |
+| -------------------------- | ------------------------------------------------------------------ |
+| PurposeVault contract ID   | `CBMB2OCWSTAWBQ62AQ2MOE7QPPP22RTMETVB5E5DE6KIDUFA4U7UOS76`         |
+| WASM SHA-256               | `4f5d65eb96c807bde004725aad593bdf47444071f8b3843b04607638609cd25e` |
+| USDC SAC (Circle, Testnet) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`         |
+| Network                    | Stellar Testnet                                                    |
+| Network passphrase         | `Test SDF Network ; September 2015`                                |
+| RPC                        | `https://soroban-testnet.stellar.org`                              |
+
+Full on-chain deployment record, including the four independent checks used
+to confirm the USDC SAC address (never trusted by asset code alone — Testnet
+has many impostor "USDC" assets):
+[`contracts/purpose-vault/DEPLOYMENT.md`](contracts/purpose-vault/DEPLOYMENT.md).
+
+An older, weaker contract (`CCBMFGARYTTBOVXBZNUD6NMRLVFQ7MGXF5MOAXUK3CBZO75EL2NC5VBQ`)
+is also live on Testnet from an earlier deploy. It accepts the token as a
+caller-supplied parameter and has no authenticating-address checks — do not
+point any client at it.
+
+## J. Local development setup
+
+Requires **Node.js 24** and **pnpm** (via `corepack enable`, or see
+`packageManager` in `package.json`). From the repo root:
 
 ```bash
-cd server && npm install && cp .env.example .env && npm start
-PUENTE_API_KEY=<your_api_key> node server/scripts/demo-check.js
+pnpm install
+
+# Backend — boots with no database; /api/contract works immediately
+cd server
+cp .env.example .env            # fill in values as needed, see below
+pnpm start                      # http://localhost:5000
+
+# Frontend, in a second terminal
+cd web
+cp .env.local.example .env.local
+pnpm dev                        # http://localhost:3000
 ```
 
-`/server` still installs with `npm` (see "Package manager" below) — this is
-intentional for now, not an oversight.
+Rust/Soroban tooling (only needed to rebuild or redeploy the contract itself,
+not to run the backend/frontend) requires the `stellar` CLI `30.0.1` and
+`cargo`/`rustc` `1.97.1` against `contracts/purpose-vault`.
 
-## Structure
+## K. Environment configuration
 
+No secret value is written anywhere in this repository. Every `.env.example`
+is a template of variable _names_; see them for full documentation of each
+variable's purpose:
+
+- [`server/.env.example`](server/.env.example)
+- [`web/.env.local.example`](web/.env.local.example)
+
+The variables that matter most for understanding the security model:
+
+- `PUENTE_API_KEY` — shared between `/server` and `/web`; attached
+  server-side only, inside Next.js route handlers, to calls to protected
+  backend endpoints. **Never** set as a `NEXT_PUBLIC_` variable — that would
+  ship it into the browser bundle.
+- `BACKEND_API_BASE_URL` (web, server-side only) — read at _runtime_, unlike
+  `NEXT_PUBLIC_API_BASE_URL`, which is inlined into the JS bundle at _build_
+  time and therefore cannot vary per deployment. Set this explicitly in any
+  real deployment.
+- `RELAYER_SECRET_KEY` (server, optional) — used only to fee-bump an
+  already-user-signed transaction. A fee bump cannot alter the inner
+  operations or impersonate the inner signer; the backend still never holds
+  or uses a user's own key.
+- `SUPABASE_URL` / `SUPABASE_SECRET_KEY` — optional for `/api/contract`,
+  which needs no database. Without them the server still boots and the
+  on-chain routes work normally; Supabase-backed routes return an explicit
+  `503 SUPABASE_NOT_CONFIGURED` rather than a misleading success.
+
+## L. Testing and build instructions
+
+```bash
+# From the repo root
+pnpm -r --if-present run build     # builds packages/bindings and web
+pnpm run format:check              # Prettier, repo-wide
+
+# Server tests (Node's built-in test runner)
+cd server && pnpm test             # 60/60 at last verification
+
+# Web tests (Node's built-in test runner, native TS stripping)
+cd web && pnpm test                # 25/25 at last verification
+cd web && pnpm run type-check      # tsc --noEmit, strict mode
 ```
-contracts/purpose-vault/   Soroban contract crate (Aryan) — scaffold only, no logic yet
-packages/bindings/         Generated TS bindings (Aryan) — placeholder only
-packages/shared/           Shared types.ts + config.ts (Aryan-approved edits) — placeholders only
-web/                        Frontend (Ankit) — implemented, not yet wired to the live backend or contract
-server/                     Backend (Ayush) — implemented and deployed to Railway
-```
+
+Contract tests require the Rust/Soroban toolchain described in
+[Local development setup](#j-local-development-setup):
+`cargo test --locked` inside `contracts/purpose-vault` — 89/89 at last
+verification, reproducing the exact deployed WASM hash.
+
+## M. Current limitations & manual workarounds
+
+Full detail in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+Summary:
+
+- **`quote_local` is unavailable by design** — no oracle is configured on
+  this deployment; it always returns `#15 MissingOraclePrice`. The UI shows
+  this honestly rather than inventing a rate.
+- **ApprovalRequired needs a manual hand-off.** The contract has no way to
+  list pending spend requests, so the recipient must share the request ID
+  with the sender directly (displayed prominently, copyable, in the UI).
+- **Wallet-signed transaction execution is unverified through the browser
+  UI.** Every step up to and including building the unsigned transaction has
+  been verified against the live contract; the actual Freighter sign →
+  submit → confirm path has not yet been exercised end-to-end in a browser
+  in this environment.
+- A handful of legacy integrations (Trustless Work escrow, Gaian FX sandbox)
+  remain from an earlier product direction and are unrelated to the
+  on-chain PurposeVault flow described above; see
+  [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) for what they
+  actually do today.
+
+## N. Repository
+
+- **GitHub:** <https://github.com/awr1n-ai/Puente>
+- **Default branch (`main`):** does **not** currently contain the
+  PurposeVault contract, the backend's `/api/contract` integration, or the
+  frontend's on-chain wiring — that work lives on `integration/reconciled`
+  and has not yet been merged. Anyone reviewing this project from the
+  default branch alone will see an earlier, incomplete state. See
+  [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) for what
+  this means for judging and what must be done about it before Demo Day.
+
+## O. Demo link
+
+No live-deployed demo URL or recorded demo video has been verified to exist
+at the time of writing. Do not treat any link in this repository's other
+markdown files (`SUBMISSION.md`, `DEMO_SCRIPT.md`, `PITCH_DECK.md`) as
+confirmed live without checking it yourself — several of those files predate
+the PurposeVault bucket implementation described above and describe an
+earlier product direction.
+
+---
 
 ## Ownership
 
-- **Aryan** — `/contracts`, `/packages/bindings`, Tech Lead
-- **Ankit** — `/web`
-- **Ayush** — `/server`
-- **`/packages/shared`** — anyone may propose, but only Aryan approves
+- **Aryan Choudhary** — Captain, smart contracts & technical lead —
+  `/contracts`, `/packages/bindings`
+- **Ankit Patel** — Frontend — `/web`
+- **Ayush Prasad Sonar** — Backend & integrations — `/server`
+- **`/packages/shared`** — anyone may propose a change; Aryan approves
 
 Never duplicate a type from `@puente/shared` locally in `/web` or `/server`.
-Never hard-code RPC URLs, asset codes, or contract IDs — they belong in
-`@puente/shared`'s `config.ts`. (`/server`'s current implementation predates
-this rule and still hardcodes Stellar network defaults directly in its route
-files; migrating those to `@puente/shared/config.ts` is tracked as follow-up
-work, not done in this merge.)
-
-## Tooling
-
-- **pnpm workspaces only** — `/server` has been converted from npm to pnpm.
-  Its real runtime dependencies (`@stellar/stellar-sdk`, `@supabase/supabase-js`,
-  `axios`, `cors`, `dotenv`, `express`, `nodemon`) all resolve from the root
-  `pnpm-lock.yaml`; this was verified with a full `pnpm install --frozen-lockfile`
-  from a clean `node_modules`, a dependency-resolution check, and an actual
-  server boot + `/api/health` request before `server/package-lock.json` was
-  removed. There is now exactly one JS lockfile in the repo.
-- **Express 5** is the confirmed backend standard (not the `express@4.22.3`
-  the original contract scaffold had pinned). The real, deployed backend was
-  already written against Express 5, and its actual routes were inspected
-  directly: no wildcard/regex/optional-param routes (the pattern types that
-  changed between Express 4 and 5's `path-to-regexp`), no reliance on
-  Express 5's new auto-forwarded async-rejection behavior (every handler
-  already try/catches its own errors), and only flat (non-nested) query
-  params are read. No code changes were needed for compatibility.
-- Node (see `.nvmrc`).
-- TypeScript strict mode in `/web`. `/server` is currently plain JavaScript
-  (`"type": "commonjs"`), not TypeScript.
-- Rust workspace at the repo root; `contracts/purpose-vault` is its only
-  member for now. `soroban-sdk` is pinned at `=30.0.0`.
-
-## Pending decisions (need Aryan)
-
-- Stellar CLI version used for `stellar contract bindings typescript`
-  (needed once the contract is actually implemented and deployed).
-- Migrating `/server`'s hardcoded RPC URL / network passphrase defaults into
-  `@puente/shared/config.ts`.
-- Wiring `/web` to import real types from `@puente/shared` once the contract
-  exists (it currently maintains its own local `web/src/types/index.ts`
-  duplicate by design, see that file's header comment).
-
-Resolved since the original scaffold: `soroban-sdk` is pinned
-(`contracts/purpose-vault/Cargo.toml`), root TypeScript/ESLint/Prettier
-versions are pinned in the root `package.json`, `/server` runs on pnpm with
-Express 5 confirmed, and only one JS lockfile exists in the repo.
-
-### Known pre-existing issues (not fixed here — teammate review needed)
-
-- `server/src/routes/gaian.js` imports its Supabase config without
-  destructuring (`const supabase = require('../config/supabase')` instead of
-  `const { supabase } = ...`), so the local `supabase` binding there is
-  actually `{ supabase: <client> }`, not the client. Currently inert — that
-  file never calls `.from()` on it — but worth fixing before it's used.
-- `server/src/routes/health.js` is an empty, unused file. The real
-  `GET /api/health` route is defined inline in `server/src/index.js`.
-
-## Scripts (root)
-
-```
-pnpm build          # pnpm -r --if-present run build
-pnpm test           # pnpm -r --if-present run test
-pnpm lint           # pnpm -r --if-present run lint
-pnpm format         # prettier --write .
-pnpm format:check   # prettier --check .
-```
-
-These no-op for packages that don't yet define the corresponding script
-(this currently includes `/server`, whose own `test` script is a stub that
-always exits non-zero — see "Build and test results" in the integration
-report for this merge).
-
-## Team
-
-- **Aryan** — Tech Lead & Soroban Smart Contract (`PurposeVault`)
-- **Ankit** — Frontend & UX (Next.js, Freighter Wallet Integration)
-- **Ayush** — Backend, Integrations (Express API, Supabase, Trustless Work, Gaian, Railway)
+Never hard-code an RPC URL, asset code, or contract ID — import from
+`@puente/shared/config`.

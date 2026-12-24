@@ -1,27 +1,32 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useWallet } from '@/lib/wallet/provider';
-import { useBridges } from '@/lib/hooks/useBridges';
-import { StatsCard } from '@/components/dashboard/StatsCard';
-import { BridgeCard } from '@/components/bridge/BridgeCard';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { Button } from '@/components/ui/Button';
-import { SkeletonCard } from '@/components/ui/Skeleton';
-import { formatUSDC } from '@/lib/formatting/currency';
-import { truncateAddress } from '@/lib/formatting/stellar';
-import { PlusCircle, Layers, DollarSign, Clock, Bell } from 'lucide-react';
+import Link from "next/link";
+import { useWallet } from "@/lib/wallet/provider";
+import { useBridges } from "@/lib/hooks/useBridges";
+import { PendingLinkRecovery } from "@/components/contract/PendingLinkRecovery";
+import { StatsCard } from "@/components/dashboard/StatsCard";
+import { BridgeCard } from "@/components/bridge/BridgeCard";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Button } from "@/components/ui/Button";
+import { SkeletonCard } from "@/components/ui/Skeleton";
+import { formatUSDC } from "@/lib/formatting/currency";
+import { truncateAddress } from "@/lib/formatting/stellar";
+import { PlusCircle, Layers, DollarSign, Clock, Bell } from "lucide-react";
 
 export default function DashboardPage() {
   const { publicKey } = useWallet();
-  const { bridges, loading, error } = useBridges();
+  const { bridges, loading, error, refresh } = useBridges();
 
-  const activeBridges = bridges.filter((b) => b.status === 'active' || b.status === 'pending');
+  const activeBridges = bridges.filter((b) => b.status === "active" || b.status === "pending");
   const totalSent = bridges.reduce((s, b) => s + b.amount, 0);
   const totalBuckets = bridges.reduce((s, b) => s + b.buckets.length, 0);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+      {/* A bridge that exists on-chain but is not linked yet. Shown here so a
+          refresh or navigation cannot hide it and prompt a duplicate create. */}
+      <PendingLinkRecovery onLinked={() => void refresh()} />
+
       {/* Welcome */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-white mb-1">
@@ -90,7 +95,9 @@ export default function DashboardPage() {
 
       {loading ? (
         <div className="grid sm:grid-cols-2 gap-4">
-          {[1, 2, 3].map((i) => <SkeletonCard key={i} />)}
+          {[1, 2, 3].map((i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : bridges.length === 0 ? (
         <EmptyState
@@ -98,7 +105,7 @@ export default function DashboardPage() {
           title="No bridges yet"
           description="Create your first bridge to send purpose-based funds to a family member."
           action={{
-            label: 'Create a Bridge',
+            label: "Create a Bridge",
             onClick: () => {},
           }}
         />
@@ -112,9 +119,12 @@ export default function DashboardPage() {
 
       {/* Backend gap notice */}
       <div className="mt-8 p-4 rounded-xl border border-blue-500/20 bg-blue-500/5 text-sm text-blue-300">
-        <span className="font-medium">Dev note:</span> Bridges are loaded from localStorage IDs.
-        {' '}Once Ayush adds <code className="text-xs bg-white/[0.06] px-1 py-0.5 rounded">GET /api/bridges?sender=:address</code>,
-        this will auto-populate from the backend.
+        <span className="font-medium">Dev note:</span> Bridges are loaded from localStorage IDs.{" "}
+        Once Ayush adds{" "}
+        <code className="text-xs bg-white/[0.06] px-1 py-0.5 rounded">
+          GET /api/bridges?sender=:address
+        </code>
+        , this will auto-populate from the backend.
       </div>
     </div>
   );

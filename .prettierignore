@@ -1,0 +1,8 @@
+# Output of `stellar contract bindings typescript`. These files are generated
+# verbatim from the deployed contract's on-chain spec and are regenerated
+# wholesale; reformatting them would be a hand-edit that the next regeneration
+# silently discards. packages/bindings/package.json and README.md are NOT
+# listed here — those are hand-maintained and must stay formatted.
+packages/bindings/src/
+packages/bindings/dist/
+packages/bindings/tsconfig.json

@@ -1,16 +1,18 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { getBridge } from '@/lib/api/bridges';
-import { BucketCard } from '@/components/bridge/BucketCard';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { PageSpinner } from '@/components/ui/Spinner';
-import { formatUSDC } from '@/lib/formatting/currency';
-import { formatDate } from '@/lib/formatting/date';
-import { truncateAddress, stellarExpertUrl } from '@/lib/formatting/stellar';
-import type { Bridge } from '@/types';
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { getBridge } from "@/lib/api/bridges";
+import { OnChainBridgePanel } from "@/components/contract/OnChainBridgePanel";
+import { getOnChainBridgeId } from "@/lib/bridge/onchainId";
+import { BucketCard } from "@/components/bridge/BucketCard";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { PageSpinner } from "@/components/ui/Spinner";
+import { formatUSDC } from "@/lib/formatting/currency";
+import { formatDate } from "@/lib/formatting/date";
+import { truncateAddress, stellarExpertUrl } from "@/lib/formatting/stellar";
+import type { Bridge } from "@/types";
 import {
   ChevronLeft,
   ExternalLink,
@@ -19,7 +21,7 @@ import {
   Calendar,
   ArrowRightLeft,
   Info,
-} from 'lucide-react';
+} from "lucide-react";
 
 export default function BridgeDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -34,7 +36,7 @@ export default function BridgeDetailPage() {
     setLoading(true);
     getBridge(id)
       .then(setBridge)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load bridge'))
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load bridge"))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -45,31 +47,41 @@ export default function BridgeDetailPage() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  if (loading) return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-      <PageSpinner />
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        <PageSpinner />
+      </div>
+    );
 
   if (error || !bridge) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         <div className="p-6 rounded-2xl border border-red-500/20 bg-red-500/10 text-red-300">
-          {error ?? 'Bridge not found'}
+          {error ?? "Bridge not found"}
         </div>
       </div>
     );
   }
+
+  // The contract's u64 id, or null when this record has no confirmed on-chain
+  // bridge. Never derived from the Supabase UUID.
+  const onChainBridgeId = getOnChainBridgeId(bridge);
 
   const spentTotal = bridge.buckets.reduce((s, b) => s + b.spent_amount, 0);
   const remaining = bridge.amount - spentTotal;
   const spentPct = bridge.amount > 0 ? Math.round((spentTotal / bridge.amount) * 100) : 0;
 
   const statusVariant =
-    bridge.status === 'active' ? 'active' :
-    bridge.status === 'pending' ? 'pending' :
-    bridge.status === 'completed' ? 'completed' :
-    bridge.status === 'expired' ? 'expired' : 'info';
+    bridge.status === "active"
+      ? "active"
+      : bridge.status === "pending"
+        ? "pending"
+        : bridge.status === "completed"
+          ? "completed"
+          : bridge.status === "expired"
+            ? "expired"
+            : "info";
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
@@ -99,7 +111,11 @@ export default function BridgeDetailPage() {
                 onClick={copyId}
                 className="p-1 rounded hover:bg-white/[0.07] text-slate-500 hover:text-white transition-colors"
               >
-                {copied ? <CheckCircle className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? (
+                  <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
               </button>
             </div>
           </div>
@@ -111,13 +127,37 @@ export default function BridgeDetailPage() {
         </div>
       </div>
 
-      {/* Overview cards */}
+      {/* Real on-chain state, when this record has a confirmed on-chain bridge */}
+      <div className="mb-8">
+        {onChainBridgeId ? (
+          <OnChainBridgePanel onChainBridgeId={onChainBridgeId} />
+        ) : (
+          <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/5 flex gap-3">
+            <Info className="h-4 w-4 text-amber-400 flex-shrink-0 mt-0.5" />
+            <div className="text-xs text-amber-300 leading-relaxed">
+              <p className="font-medium">This bridge record is not linked to an on-chain bridge.</p>
+              <p className="mt-1 text-amber-300/80">
+                The figures below come from the Supabase record only — they are an intent, not
+                on-chain state. A bridge is linked once its{" "}
+                <code className="font-mono">create_bridge</code> transaction is confirmed on Stellar
+                Testnet.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Off-chain record (Supabase) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[
-          { label: 'Total amount', value: formatUSDC(bridge.amount), color: 'text-white' },
-          { label: 'Spent', value: formatUSDC(spentTotal), color: 'text-amber-400' },
-          { label: 'Remaining', value: formatUSDC(remaining), color: 'text-emerald-400' },
-          { label: `${spentPct}% spent`, value: `${bridge.buckets.length} buckets`, color: 'text-blue-400' },
+          { label: "Total amount", value: formatUSDC(bridge.amount), color: "text-white" },
+          { label: "Spent", value: formatUSDC(spentTotal), color: "text-amber-400" },
+          { label: "Remaining", value: formatUSDC(remaining), color: "text-emerald-400" },
+          {
+            label: `${spentPct}% spent`,
+            value: `${bridge.buckets.length} buckets`,
+            color: "text-blue-400",
+          },
         ].map(({ label, value, color }) => (
           <div key={label} className="rounded-2xl border border-white/[0.07] bg-surface-1 p-4">
             <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">{label}</p>
@@ -157,14 +197,18 @@ export default function BridgeDetailPage() {
           {bridge.destination_country && (
             <div>
               <p className="text-xs text-slate-500 mb-1">Destination</p>
-              <p className="text-slate-300">{bridge.destination_country} · {bridge.local_currency}</p>
+              <p className="text-slate-300">
+                {bridge.destination_country} · {bridge.local_currency}
+              </p>
             </div>
           )}
           <div className="flex items-center gap-1.5">
             <ArrowRightLeft className="h-3.5 w-3.5 text-slate-500" />
             <div>
               <p className="text-xs text-slate-500">Chain</p>
-              <p className="text-slate-300">{bridge.source_chain} → {bridge.destination_chain}</p>
+              <p className="text-slate-300">
+                {bridge.source_chain} → {bridge.destination_chain}
+              </p>
             </div>
           </div>
         </div>
@@ -195,9 +239,9 @@ export default function BridgeDetailPage() {
         <div>
           <p className="text-xs text-blue-300 font-medium mb-1">Off-chain record (testnet)</p>
           <p className="text-xs text-blue-400/70 leading-relaxed">
-            This bridge is currently stored in Supabase only.
-            On-chain enforcement via PurposeVault will be available once the smart contract
-            is deployed by Aryan. Spent amounts shown are from off-chain records.
+            This bridge is currently stored in Supabase only. On-chain enforcement via PurposeVault
+            will be available once the smart contract is deployed by Aryan. Spent amounts shown are
+            from off-chain records.
           </p>
         </div>
       </div>

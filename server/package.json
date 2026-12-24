@@ -5,7 +5,8 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
+    "typecheck": "node --check src/index.js && node --check src/routes/contract.js && node --check src/services/purposeVault.js && node --check src/services/contractUtils.js && node --check src/config/contract.js",
     "start": "node src/index.js",
     "dev": "nodemon src/index.js"
   },
@@ -14,6 +15,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@puente/bindings": "workspace:*",
     "@stellar/stellar-sdk": "^17.5.0",
     "@supabase/supabase-js": "^2.120.0",
     "axios": "^1.22.0",
